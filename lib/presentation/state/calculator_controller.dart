@@ -84,6 +84,13 @@ class CalculatorController extends ChangeNotifier {
       return;
     }
 
+    // Si ya había una operación pendiente y se escribió el segundo número,
+    // primero se resuelve esa operación (2 + 3 + 4 = da 9, no 7).
+    if (_selectedOperator != null && _firstOperand != null && !_shouldResetInput) {
+      onEqualsPressed();
+      if (_errorMessage != null) return;
+    }
+
     final parsed = double.tryParse(_currentInput);
     if (parsed == null) return;
 
@@ -140,6 +147,9 @@ class CalculatorController extends ChangeNotifier {
           : e.toString().replaceFirst('Exception: ', '');
       _expressionPreview = fullExpression;
       _shouldResetInput = true;
+      // Después de un error se empieza de cero, sin arrastrar la operación fallida
+      _firstOperand = null;
+      _selectedOperator = null;
     }
 
     notifyListeners();
